@@ -1,6 +1,6 @@
 // Golden ratio: after the focus settles on a pane, resize its tab so the focused pane gets the
 // golden ratio of each axis it shares with siblings. No visible output. This file exports the planner
-// and the controller for the node tests, which run them through a mod copy without the app.
+// and the controller for the node tests, which stub the host modules instead of running the app.
 
 import { View, div } from "gpui-kit";
 import { exec, focused, panes, props, run } from "herdr";
@@ -131,7 +131,7 @@ export class Controller {
       this.token += 1;
       if (key === null || key === this.lastApplied) return;
       this.schedule(this.token, focus, 0);
-    } catch (error) {
+    } catch {
       // A focus read must never break rendering.
     }
   }
@@ -152,7 +152,7 @@ export class Controller {
       }
       this.submit(planFor(document, focus, panes, { ratio: this.settings.ratio, minDelta: this.settings.min_delta }));
       this.lastApplied = this.stateOf(focus);
-    } catch (error) {
+    } catch {
       // A failed settle run leaves the layout as it is; the next focus change tries again.
     }
   }
@@ -171,7 +171,7 @@ function firstReply(stdout) {
     try {
       const reply = JSON.parse(line);
       if (reply.id === 1) return reply;
-    } catch (error) {
+    } catch {
       // Not a JSON line; keep looking.
     }
   }
@@ -182,7 +182,7 @@ async function readDocument() {
   try {
     const result = await exec("sh", ["-c", READ_DOCUMENT], { timeout: 5000 });
     return firstReply(result.stdout)?.result?.value ?? null;
-  } catch (error) {
+  } catch {
     return null;
   }
 }

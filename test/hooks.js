@@ -5,6 +5,6 @@ const STUBS = {
 };
 
 export function resolve(specifier, context, nextResolve) {
-  if (specifier in STUBS) return { url: STUBS[specifier], shortCircuit: true };
+  if (Object.hasOwn(STUBS, specifier)) return { url: STUBS[specifier], shortCircuit: true };
   return nextResolve(specifier, context);
 }

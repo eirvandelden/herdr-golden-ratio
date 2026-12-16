@@ -4,7 +4,7 @@ All notable changes to this project are in this file. The format follows [Keep a
 
 A release is a signed tag `X.Y.Z` and a GitHub Release that holds its section below.
 
-## 0.1.0 - 2026-12-15
+## 0.1.0 - 2026-12-16
 
 ### Added
 

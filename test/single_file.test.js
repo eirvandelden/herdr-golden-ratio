@@ -15,3 +15,8 @@ test("main.js imports only herdr and gpui-kit", () => {
 test("import specifiers include a bare side-effect import", () => {
   assert.deepEqual(importSpecifiers('import "./x.js";\nimport { run } from "herdr";\n').sort(), ["./x.js", "herdr"]);
 });
+
+test("import specifiers include a path import that shares a line with another statement", () => {
+  const source = 'import { run } from "herdr"; import x from "./x.js"; import "./y.js";\n';
+  assert.deepEqual(importSpecifiers(source).sort(), ["./x.js", "./y.js", "herdr"]);
+});

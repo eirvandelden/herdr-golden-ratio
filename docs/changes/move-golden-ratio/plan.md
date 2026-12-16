@@ -38,6 +38,7 @@ The `golden-ratio` herdr-app mod lives as stowed files in the dotfiles `herdr-ap
 - The 32 Ruby tests ported one-to-one to `node:test`: `test/planner.test.js` (18 tests of `plan`, `drifted`, `planFor`) and `test/controller.test.js` (14 tests of `Controller`), same cases, same expected values, same tolerance (0.001).
 - `test/single_file.test.js`: `main.js` imports only `herdr` and `gpui-kit`. Adapted from herdr-space-finder: `HOST = ["herdr", "gpui-kit"]` and `specifiers.length === 2`.
 - `test/stubs.test.js`: every stub export throws when called (functions) or constructed (`View`).
+- `test/imports.js` and `test/hooks.test.js`, added by review round 1 fixes (see `## Files that change`).
 - Test harness, a resolve hook as herdr-space-finder has: `test/hooks.js` (a synchronous `resolve`), `test/register.js` (calls `registerHooks` from `node:module`; herdr-space-finder's `module.register()` is deprecated on node 26, DEP0205), `test/helpers.js` (shared builders), `test/stubs/herdr.js`, `test/stubs/gpui-kit.js`.
 - Tooling as herdr-space-finder: `package.json` (version `0.1.0`), `package-lock.json`, `eslint.config.js` (identical to herdr-space-finder's), `.gitignore` (herdr-space-finder's, plus `jsconfig.json`), `lefthook.yml` (pre-push `herdr-app check mods/golden-ratio`), `.claude/settings.json`.
 - `.github/workflows/ci.yml` as herdr-space-finder's (`npm ci`, `npm run lint`, `npm test`).
@@ -57,7 +58,7 @@ The `golden-ratio` herdr-app mod lives as stowed files in the dotfiles `herdr-ap
 ## Acceptance criteria
 
 - `herdr-app check mods/golden-ratio` passes in this repository.
-- `npm test` runs 34 tests (the 32 ported tests, the import test and the stub test), and all pass, without a deprecation warning. Example: a side-by-side pair focused on the left pane gives that pane weight 0.618 and its sibling 0.382.
+- `npm test` runs 38 tests (the 32 ported tests, three import tests, the stub test and two resolve-hook tests; review rounds 1 and 2 added four), and all pass, without a deprecation warning. Example: a side-by-side pair focused on the left pane gives that pane weight 0.618 and its sibling 0.382.
 - Each Ruby test has one node test that states the same behaviour with the same inputs and expected values. Example: Ruby `test_failed_read_retries_once_then_stays_quiet` becomes `failed read retries once then stays quiet`, with two document reads and no `layout.resize` run.
 - A path import in `main.js` (for example `import x from "./x.js"`) fails `npm test`.
 - `npm run lint` passes with the same ESLint config as herdr-space-finder and no disable comment.
@@ -150,7 +151,8 @@ Test code, ported from the Ruby `NodeRunner` helpers and the JS prelude:
 - `test/controller.test.js`, module-local: `flush()` (uses `setImmediate`, a configured global), `harness({ focus, panes, documents, settings })` with the fake clock, `pairInput(overrides)`.
 - The prelude's unused `leaves` is not ported. Test code uses `catch {` where the binding is unused.
 - `test/stubs/herdr.js` exports exactly `exec`, `focused`, `panes`, `props`, `run`; `test/stubs/gpui-kit.js` exports exactly `View` (a class whose constructor throws) and `div`. These are the names `main.js` imports.
-- `test/hooks.js`: `resolve(specifier, context, nextResolve)`, synchronous; `test/register.js`: `registerHooks({ resolve })`.
+- `test/hooks.js`: `resolve(specifier, context, nextResolve)`, synchronous, maps only own keys of its stub map; `test/register.js`: `registerHooks({ resolve })`.
+- `test/imports.js` (not matched by the test glob): `importSpecifiers(source)` `//: (String) -> Array[String]` — static, bare side-effect and dynamic import specifiers, also when an import shares a line with an earlier statement.
 
 Not checked: JavaScript; no Steep. ESLint runs through `npm run lint`, lefthook and CI.
 
@@ -191,6 +193,8 @@ Not affected: no runtime path changes. The test suite runs in one node process i
 - `test/controller.test.js` — 14 controller tests ported, with the `harness` and fake clock from the Ruby prelude.
 - `test/single_file.test.js` — import check.
 - `test/stubs.test.js` — stub exports throw.
+- `test/imports.js` — `importSpecifiers`, used by `test/single_file.test.js` (added in review round 1).
+- `test/hooks.test.js` — the resolve hook maps host modules and passes `Object.prototype` keys on (added in review round 1).
 - `test/register.js`, `test/hooks.js`, `test/stubs/herdr.js`, `test/stubs/gpui-kit.js` — harness.
 - `test/helpers.js` — shared tree, document and pane builders, `options`, `assertSteps`.
 - `package.json`, `package-lock.json`, `eslint.config.js`, `.gitignore` (plus `jsconfig.json`), `lefthook.yml` (`mods/golden-ratio`), `.claude/settings.json` — tooling.
@@ -225,7 +229,7 @@ Not affected: no runtime path changes. The test suite runs in one node process i
 ## Proof
 
 - `herdr-app check mods/golden-ratio` passes → check: `herdr-app check mods/golden-ratio` (also lefthook pre-push).
-- 34 tests pass without a deprecation warning → check: `npm test` (34 pass, 0 fail, no `DeprecationWarning` line).
+- 38 tests pass without a deprecation warning → check: `npm test` (38 pass, 0 fail, no `DeprecationWarning` line).
 - Test files lint green → check: `npm run lint`.
 - Side-by-side pair gives 0.618 / 0.382 → `test/planner.test.js` `side-by-side pair gives the focused pane the golden ratio`.
 - Each Ruby test has one node test with the same inputs and expected values → check: list of Ruby test names against node test names (32 pairs) in the delivery evidence; mutation check of order step 6.
@@ -244,7 +248,8 @@ Per changed file, the unit tests expected:
 
 - `test/planner.test.js`: the 18 Ruby `PlannerTest` names in words — `plan ignores a pane that is not in the tree`, `single pane gets no step`, `zoomed tab gets no step`, `plan skips a container whose siblings have no weight`, `pane within min delta gets no step`, `side-by-side pair gives the focused pane the golden ratio`, `stacked pair gives the focused pane the golden ratio`, `nested layout balances every shared axis`, `repeated axis nesting multiplies to the golden ratio`, `plan keeps the relative weights of three siblings`, `px sibling is never in a step`, `plan returns only ids in the tree`, `plan is idempotent`, `drifted tab gets no step`, `plan for skips a pane of another tab`, `plan for skips a pane of a space with a machine`, `plan ignores a stack container`, `plan for reports a tab missing from the document as drift`.
 - `test/controller.test.js`: the 14 Ruby `ControllerTest` names in words — `on focus ignores an unchanged focus`, `on focus skips the last applied pair`, `on focus swallows a throwing host`, `rapid focus changes submit one batch for the last pane`, `settings change ratio, debounce and min delta`, `invalid settings fall back to defaults`, `focus change during the document read submits nothing`, `failed read retries once then stays quiet`, `document that lags a split is retried`, `focus change emits layout resize commands from the document`, `document missing the fresh tab is retried then applied`, `machine space is never retried`, `unzooming the same pane rebalances`, `a no-op pass still marks the pair applied`.
-- `test/single_file.test.js`: `main.js imports only herdr and gpui-kit`.
+- `test/single_file.test.js`: `main.js imports only herdr and gpui-kit`, `import specifiers include a bare side-effect import`, `import specifiers include a path import that shares a line with another statement`.
+- `test/hooks.test.js`: `resolve maps a host module to its stub`, `resolve passes an Object.prototype key on to the next resolver`.
 - `test/stubs.test.js`: `every host stub export throws` (each of `exec`, `focused`, `panes`, `props`, `run`, `div` when called, `View` when constructed, with the message `host module <module>.<name> called in a node test`).
 
 Test setup: no fixtures. Tab trees, documents and pane lists are built by the ported helpers. The controller host is the ported `harness` with a fake clock (`after` queues callbacks, `fire` runs them and flushes promises). Host modules resolve to throwing stubs through `test/register.js`.

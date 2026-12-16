@@ -1,0 +1,15 @@
+{
+  "name": "herdr-golden-ratio",
+  "version": "0.1.0",
+  "description": "A herdr-app mod: after the focus settles on a pane, resize its tab so the focused pane gets the golden ratio of each axis it shares.",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "test": "node --import ./test/register.js --test test/*.test.js",
+    "lint": "eslint ."
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.16.0"
+  }
+}

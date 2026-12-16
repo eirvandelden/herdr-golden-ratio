@@ -219,7 +219,7 @@ Not affected: no runtime path changes. The test suite runs in one node process i
 
 ## Risks
 
-- Riskiest (Etienne): a port that loses an assertion passes while testing less. Mitigation: one-to-one names and expected values, the mutation check in step 6, and review against the Ruby file.
+- Riskiest (Etienne): a port that loses an assertion passes while testing less. Mitigation: one-to-one names and expected values, the mutation check in step 7, and review against the Ruby file.
 - `herdr-app check` may write `jsconfig.json` and `*.d.ts` into `mods/golden-ratio`; `.gitignore` must cover both.
 - Pinned action SHAs go stale without Dependabot (out of scope).
 - The `0.1.0` changelog date is the day `deliver` opens the pull request; the coordinator tags after merge, so the tag date can be a few days later.
@@ -232,7 +232,7 @@ Not affected: no runtime path changes. The test suite runs in one node process i
 - 38 tests pass without a deprecation warning → check: `npm test` (38 pass, 0 fail, no `DeprecationWarning` line).
 - Test files lint green → check: `npm run lint`.
 - Side-by-side pair gives 0.618 / 0.382 → `test/planner.test.js` `side-by-side pair gives the focused pane the golden ratio`.
-- Each Ruby test has one node test with the same inputs and expected values → check: list of Ruby test names against node test names (32 pairs) in the delivery evidence; mutation check of order step 6.
+- Each Ruby test has one node test with the same inputs and expected values → check: list of Ruby test names against node test names (32 pairs) in the delivery evidence; mutation check of order step 7.
 - Failed read retries once then stays quiet → `test/controller.test.js` `failed read retries once then stays quiet`.
 - A path import fails `npm test` → `test/single_file.test.js` `main.js imports only herdr and gpui-kit`.
 - Lint passes without disable comment → check: `npm run lint`; `grep -rn eslint-disable mods test` finds nothing.
